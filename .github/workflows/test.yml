@@ -20,3 +20,27 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+
+  mix-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install numpy scipy
+      - run: python -m unittest -v test_balance
+        working-directory: tools/sample-balance
+      - run: python tools/sample-balance/demo.py
+      - run: |
+          node app/build.mjs
+          cp dist/audition-room.html site/
+          node site/tools/check-links.mjs
+          CHROMIUM_PATH="$(command -v google-chrome)" node site/tools/set.test.mjs

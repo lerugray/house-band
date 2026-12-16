@@ -12,10 +12,12 @@ The following are licensed under Creative Commons Attribution 4.0 International 
 - `sample-packs/tv-patch-microfreak`
 - `sample-packs/tv-patch-ms20`
 - example scores in `examples/`
+- Pocket Rocket, Velvet Hour and Low Moon in `site/scores/set/` and the two-bar House Loop in `site/band-loop.spec.json`
+- the six previews in `site/audio/set/`, including the original and softened versions of the bundled sampler example, and their waveform data in `site/peaks/set/`
 
 ## Fonts (CC0 1.0)
 
-`desk/assets/fonts/NotJam*` are CC0 1.0. Licence files sit beside them.
+`desk/assets/fonts/NotJam*` and the copy of NotJam Chunky 8 in `site/fonts/` are CC0 1.0. Licence files sit beside them.
 
 ## Generated one-shot pack (CC0 1.0)
 

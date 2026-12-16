@@ -7,3 +7,4 @@ dist/
 runs/
 site/screens/
 site/audition-room.html
+__pycache__/

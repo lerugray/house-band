@@ -225,23 +225,75 @@ function observeCowriteDemo() {
   observeDemoSlot('demo-cowrite', mountCowriteSlot);
 }
 
-function boot() {
-  const bandRoot = document.getElementById('band-hero');
-  if (bandRoot) mountBand(bandRoot);
+function recording(id, title) {
+  return { title, mp3: `audio/set/${id}.mp3`, peaks: `peaks/set/${id}.mp3.json` };
+}
 
-  const hero = document.getElementById('player-hero');
-  if (hero) {
-    mountPlayer(hero, {
-      ariaLabel: 'Darkness Main Street',
-      tracks: [darknessTrack('01-main-street', 'Main Street')],
+const SET = [
+  { ...recording('arcade', 'Pocket Rocket'), genre: 'Chiptune', light: '#ff81ac', score: 'scores/set/arcade.json' },
+  { ...recording('night', 'Velvet Hour'), genre: 'Swing', light: '#ffd68a', score: 'scores/set/night.json' },
+  { ...recording('moon', 'Low Moon'), genre: 'Downbeat', light: '#64ffed', score: 'scores/set/moon.json' },
+  { ...recording('loop', 'House Loop'), genre: 'Two bars', light: '#bca6ff', score: 'band-loop.spec.json', loop: true },
+];
+
+function mountSet() {
+  const player = mountPlayer(document.getElementById('player-hero'), {
+    tracks: SET, ariaLabel: 'House Band set', showTrackList: false,
+  });
+  const show = mountBand(document.getElementById('band-hero'), player.audio);
+  const link = document.getElementById('edit-score');
+  const list = document.getElementById('set-list');
+  const buttons = SET.map((track, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = `<span class="number">0${i+1}</span><strong>${track.title}</strong><small>${track.genre}</small>`;
+    button.addEventListener('click', () => {
+      player.loadTrack(i, { autoplay: true }).catch(() => {});
+      select(i);
     });
+    list.appendChild(button);
+    return button;
+  });
+
+  function select(i) {
+    const track = SET[i];
+    buttons.forEach((button, j) => button.setAttribute('aria-current', String(i === j)));
+    link.href = `audition-room.html?score=${track.score}`;
+    link.setAttribute('aria-label', `Open score for ${track.title} in the Audition Room`);
+    show(null, track.light);
+    fetch(track.score).then(r => r.json()).then(score => {
+      if (player.index === i) show(score, track.light);
+    }).catch(() => {}); // The recording can still play when the score is unavailable.
   }
+  select(0);
+}
+
+function mountComparison() {
+  const player = mountPlayer(document.getElementById('mix-player'), {
+    ariaLabel: 'Sampler comparison', showTrackList: false,
+    tracks: [recording('before', 'Sampler · Original'), recording('after', 'Sampler · Softer lead')],
+  });
+  const buttons = document.querySelectorAll('#mix .choices button');
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    if (i !== player.index) {
+      player.loadTrack(i, { autoplay: true, keepPosition: true }).catch(() => {});
+    } else if (player.audio.paused) {
+      player.play().catch(() => {});
+    }
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+  }));
+}
+
+function boot() {
+  mountSet();
+  mountComparison();
 
   const darknessEl = document.getElementById('player-darkness');
   let darknessPlayer = null;
   if (darknessEl) {
     darknessPlayer = mountPlayer(darknessEl, {
       ariaLabel: 'Darkness album player',
+      showTrackList: false,
       tracks: DARKNESS.map((t) => darknessTrack(t.id, t.title)),
     });
   }

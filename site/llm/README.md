@@ -1,6 +1,6 @@
 # After Closing: one LLM run, start to finish
 
-The landing page's "An LLM writes the score" section shows this run. Everything here is the real record.
+The landing page's “After Closing” section shows this run. Everything here is the real record.
 
 | file | what it is |
 |---|---|

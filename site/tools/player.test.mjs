@@ -13,9 +13,9 @@ function sleep(ms) {
 async function main() {
   const { server } = await listen(0);
   const address = server.address();
-  const base = typeof address === 'object' && address
+  const base = process.env.HB_SITE_URL || (typeof address === 'object' && address
     ? `http://127.0.0.1:${address.port}/`
-    : 'http://127.0.0.1:4173/';
+    : 'http://127.0.0.1:4173/');
 
   const launchOpts = {
     headless: true,

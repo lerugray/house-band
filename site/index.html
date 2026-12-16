@@ -3,50 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>House Band</title>
-  <meta name="description" content="Music written as code. Scores are readable JSON; a deterministic WebAudio band plays them; you can bring your own samples and your own songs.">
+  <title>House Band · Music written in code</title>
+  <meta name="description" content="Hear House Band play JSON scores in your browser. Try three arrangements, compare mixes and bring your own samples.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lerugray.github.io/house-band/">
   <meta property="og:title" content="House Band">
-  <meta property="og:description" content="Music written as code. Your samples. Your songs.">
-  <meta property="og:image" content="https://lerugray.github.io/house-band/og.png">
+  <meta property="og:description" content="Play three short scores with a six-piece pixel band, compare two mixes and open the music in your browser.">
+  <meta property="og:image" content="https://lerugray.github.io/house-band/og.png?v=1.1.0">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The House Band pixel band on stage: keys, bass, drums, synth and more">
+  <meta property="og:image:alt" content="House Band. Six pixel musicians play under a crescent moon in a velvet-curtained club.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="House Band">
-  <meta name="twitter:description" content="Music written as code. Your samples. Your songs.">
-  <meta name="twitter:image" content="https://lerugray.github.io/house-band/og.png">
+  <meta name="twitter:description" content="Play three short scores with a six-piece pixel band, compare two mixes and open the music in your browser.">
+  <meta name="twitter:image" content="https://lerugray.github.io/house-band/og.png?v=1.1.0">
+  <meta name="twitter:image:alt" content="House Band. Six pixel musicians play under a crescent moon in a velvet-curtained club.">
+  <link rel="canonical" href="https://lerugray.github.io/house-band/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="masthead wrap">
+    <a class="brand" href="#hero"><img alt="" src="favicon.svg" width="32" height="32">House Band</a>
+    <nav aria-label="Explore">
+      <a href="#mix">Mix lab</a>
+      <a href="#darkness">Soundtracks</a>
+      <a href="#llm">Composer’s Desk</a>
+      <a href="#start">Get started</a>
+    </nav>
+    <a class="source" href="https://github.com/lerugray/house-band">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
   <main>
     <section id="hero" class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1>House Band</h1>
-          <p class="subline">Music written as code. Your samples. Your songs.</p>
-          <p class="hero-note">An LLM (or you) writes the score as readable JSON. House Band checks it and plays it, the same way every time. The model never touches the audio.</p>
-          <div class="hero-actions">
-            <a class="btn btn-accent" href="#darkness">Listen</a>
-            <a class="btn btn-ghost" href="audition-room.html?score=llm/after-closing.model-output.json">Try it in your browser</a>
-            <a class="btn btn-ghost" href="#start">Get started</a>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>House <span>Band</span></h1>
+            <p class="subline">Music written in code.</p>
+            <p class="hero-note">Write a score in JSON. Play it with built-in instruments or your own samples.</p>
           </div>
+          <div id="band-hero" role="img" aria-label="Pixel art of an owl at the organ, a frog on drums, a dog on samples, a cat on bass, a cockatoo on keytar and a mouse on bells. They play along with the selected score."></div>
         </div>
-        <div class="hero-stage">
-          <div id="band-hero" class="band-hero" data-slot="band-hero" aria-label="House Band pixel mascot"></div>
-          <div class="hero-player" data-slot="player-hero" id="player-hero"></div>
+        <div class="console" id="listen">
+          <div id="player-hero" class="hero-player" data-slot="player-hero"></div>
+          <a class="btn btn-accent" id="edit-score" href="audition-room.html?score=scores/set/arcade.json">Open score <span aria-hidden="true">↗</span></a>
+          <div id="set-list" role="group" aria-label="Play a tune"></div>
+        </div>
+        <noscript>Enable JavaScript to listen here, or <a href="scores/set/arcade.json">read the Pocket Rocket score</a>.</noscript>
+      </div>
+    </section>
+
+    <section id="mix" class="section">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">Mix lab</p>
+          <h2>Hear the lead sit back.</h2>
+          <p class="lede">The same notes, two mixes. Switch while the music plays. Listen for the square-wave lead over the electric piano and guitar.</p>
+          <a href="https://github.com/lerugray/house-band/tree/main/tools/sample-balance">Make this comparison at home ↗</a>
+        </div>
+        <div class="compare">
+          <div class="choices" role="group" aria-label="Sampler comparison">
+            <button type="button" aria-pressed="true">A · Original</button>
+            <button type="button" aria-pressed="false">B · Softer lead</button>
+          </div>
+          <div id="mix-player"></div>
+          <p class="fine">Both versions are within 0.1 LUFS of −19. Switching keeps your place.</p>
         </div>
       </div>
     </section>
 
     <section id="llm" class="section">
       <div class="wrap">
-        <h2>An LLM writes the score. House Band plays it.</h2>
+        <p class="kicker">Composer’s Desk</p>
+        <h2>After Closing</h2>
         <p class="lede">
-          One real run through Composer's Desk, start to finish: the prompt, the JSON the model sent back,
-          and what House Band rendered from it. There is no prompt-to-audio step: the model only writes the score.
+          We asked Claude for a slow jukebox tune with brushed drums. Here’s the prompt, the score it returned and the recording House Band made from those notes.
         </p>
         <div class="llm-run">
           <div class="llm-step">
@@ -112,11 +143,7 @@
       <div class="wrap">
         <h2>Darkness on the Edge of Town</h2>
         <p class="lede">
-          All ten LS03 tracks. Pick a row to play it. Each row shows its drum kit: three use a built-in kit
-          that renders from a fresh clone; seven use a sampled kit that needs your own copy of Samples From Mars,
-          or swap in a built-in kit with <code>--kit-map</code> (the A/B pair under Bring your own samples shows the difference).
-          New to the score format? Start with the <a href="llm/after-closing.model-output.json" target="_blank" rel="noopener">15 KB example above</a>;
-          the soundtrack scores are full productions, 76 KB to 1.2 MB each.
+          Play all ten tracks or open a score. Three use built-in kits. For the others, bring your own Samples From Mars recordings or <a href="#samples">substitute a synth kit</a> when rendering.
         </p>
         <div class="slot slot-player" data-slot="player-darkness">
           <div id="player-darkness" class="album-player"></div>
@@ -127,7 +154,7 @@
 
     <section id="cowrite" class="section">
       <div class="wrap">
-        <h2>Co-write: Appendix N, before and after</h2>
+        <h2>Appendix N</h2>
         <p class="lede">
           Two pairs of players. First Decent (title theme): Ray's sketch as written, then developed.
           Maybe AN 2 (combat theme): the same before and after shape. Section markers sit on the
@@ -152,16 +179,16 @@
               <h4>Ray's</h4>
               <ul id="fd-rays">
                 <li>Tempo 75 BPM and key A minor.</li>
-                <li>A (0:00) is your 16 bars: CMI pad voicings, harp and soft-piano lines, Renoise note delays kept as the strum.</li>
-                <li>A' (2:08) is your 16 bars again.</li>
+                <li>A (0:00) opens with Ray’s 16 bars of CMI pad voicings, harp and soft piano. The note delays from Renoise give the chords their strum.</li>
+                <li>A′ (2:08) brings back the opening 16 bars.</li>
               </ul>
             </div>
             <div>
               <h4>House Band added</h4>
               <ul id="fd-hb">
                 <li>Soft bass; shaker from 0:13; heartbeat kick and cello counter-line from 0:26.</li>
-                <li>B (0:51) from your earlier drafts; C (1:42) breathing space with no drums; D (2:59) a 4-bar turnaround.</li>
-                <li>Clarinet on A' singing the top voice of your pad; cello counter-line and fuller drums underneath.</li>
+                <li>Section B at 0:51 uses material from Ray’s earlier drafts. The drums drop out at 1:42 and a four-bar turnaround closes the piece at 2:59.</li>
+                <li>Clarinet on A' singing the top voice of the pad; cello counter-line and fuller drums underneath.</li>
               </ul>
             </div>
           </div>
@@ -239,10 +266,10 @@
       <div class="wrap">
         <h2>More examples</h2>
         <p class="lede">
-          Extra tracks from Ray's Appendix N pieces (D5).
+          An FM arrangement for Appendix N, made entirely with synths.
         </p>
         <div class="example-card" id="example-road-out">
-          <p class="example-desc">Appendix N &ldquo;The Road Out&rdquo;: House Band MS-DOS FM score, synth only.</p>
+          <p class="example-desc">The Road Out · MS-DOS FM</p>
           <div id="player-example-road-out" class="slot slot-player" aria-label="The Road Out"></div>
         </div>
       </div>
@@ -307,11 +334,11 @@ node bin/house-band.mjs render examples/demo-spec.json -o demo.wav</code></pre>
     <section id="footer" class="section footer" aria-label="Footer">
       <div class="wrap">
         <p>
-          Code MIT. Ray's three sample packs and the example scores CC BY 4.0.
+          Code under MIT. The new set, the sampler comparison and Ray’s three example packs are available under CC BY 4.0.
           Darkness on the Edge of Town and Appendix N soundtrack audio: all rights reserved,
           streamed on the page only.
         </p>
-        <p>Credits: Music by Ray Weiss and House Band.</p>
+        <p>Music by Ray Weiss and House Band. <a href="https://github.com/lerugray/house-band/blob/main/NOTICE.md">Credits and licences</a> · <a href="#hero">Back to the band ↑</a></p>
         <p>No samples from commercial libraries are distributed here.</p>
       </div>
     </section>

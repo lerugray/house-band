@@ -1,39 +1,41 @@
-# House Band landing page
+# House Band on stage
 
-Static site for the public House Band landing page. No framework, no build step, no external
-requests from the page itself.
+The landing page uses plain JavaScript. The six musicians are drawn on a 256 × 144 canvas. The score supplies their cues and the playing audio supplies the clock. The canvas rests when playback pauses, the stage leaves the viewport or the visitor requests reduced motion.
 
-## Layout
+## Preview
 
-- `index.html` / `styles.css` / `main.js` — the page (eight sections from the open-source plan)
-- `band.js` — variant A pixel band in the hero (integer ×3, silent until Play loop)
-- `band-loop.spec.json` / `audio/band-loop.mp3` — 4 s / 120 BPM synth loop for the band
-- `tools/serve.mjs` — local static server on `127.0.0.1:4173` (or `PORT`)
-- `tools/screens.mjs` — Playwright screenshots into `screens/`
-- `tools/look-gate.mjs` — layout and a11y checks at 1280x720, 1400x730, 1600x900
+From the repository root with Node 22+ and FFmpeg available, run the following commands.
 
-Slots are marked with `data-slot` placeholders.
-
-## Commands
-
-```bash
+```sh
+npm ci
+(cd site/demos && npm ci && node build.mjs)
+node app/build.mjs
+cp dist/audition-room.html site/
 node site/tools/serve.mjs
-node site/tools/look-gate.mjs
-node site/tools/screens.mjs
 ```
 
-## Page-only audio (not in the public repo)
+Visit http://127.0.0.1:4173/. The opening set, mix comparison and After Closing are included. The two animated walkthroughs use the local bundles under `site/demos/dist/`.
 
-The Darkness and Appendix N soundtrack renders (`audio/darkness/`, `audio/appendix-n/`, `audio/ab/`,
-`audio/examples/`) are all rights reserved and streamed on this page only. They are not in the public
-repository: `.github/workflows/pages.yml` copies them into the Pages deploy artifact with
-`node site/tools/stage-page-audio.mjs <source audio dir>`, which checks every file's sha256 against
-`SOURCES.md`. To preview the full page locally, stage them the same way first; without them those players
-have no audio.
+## Recordings and scores
 
-Set `CHROMIUM_PATH` to an installed Chromium/Chrome binary if Playwright should not download one.
-Launch args always include `--mute-audio`.
+- `scores/set/` holds the three new eight-bar scores. Each has a 64-step A and B section. Render one with `node bin/house-band.mjs render site/scores/set/night.json -o velvet.wav`. The previews trim only the silent tail, fade the final 100 ms and target −19 LUFS. Durations in set order are 15.3, 21.4 and 27.8 seconds.
+- `band-loop.spec.json` is the two-bar House Loop in UTF-8. The listening copy uses seconds 1 to 5 of the original padded loop at the same target.
+- `audio/set/before.mp3` and `after.mp3` come from [the sampler comparison](../tools/sample-balance/README.md).
+- [NOTICE.md](../NOTICE.md) lists the credits. The corresponding waveform files under `peaks/set/` come from `node site/tools/peaks.mjs`, which regenerates all local waveforms.
 
-## Share image
+## Page-only recordings
 
-`og.png` (1200x630) is the page's own pixel band (band.js, code-drawn) captured mid-loop and set beside the title; used for og:image and twitter:image.
+The Darkness and Appendix N soundtrack renders in `audio/darkness/`, `audio/appendix-n/`, `audio/ab/` and `audio/examples/` are all rights reserved. They stream on the site only. The Pages workflow stages them directly into the deployment artifact from a separate source. It checks the SHA-256 and byte count of each recording against [SOURCES.md](SOURCES.md).
+
+## Verify and regenerate
+
+```sh
+npx playwright install chromium
+node site/tools/check-links.mjs
+node site/tools/set.test.mjs
+node site/tools/share.mjs
+```
+
+The browser test checks playback, the presence of all six faces, reduced motion, the mix switch, layout at 15 widths and all four links through to playback in the Audition Room. To run with Firefox, install that Playwright browser and set `BROWSER=firefox`. Set `CHROMIUM_PATH` or `FIREFOX_PATH` for an existing browser binary.
+
+The share script renders `og.png` at 1200 × 630 from the actual stage and heading. The full soundtrack player and layout tests in `tools/player.test.mjs` and `tools/look-gate.mjs` require the page-only recordings. Set `HB_SITE_URL` to the deployed URL with a trailing slash to test it directly.

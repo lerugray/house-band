@@ -87,17 +87,21 @@ export function mountPlayer(el, options = {}) {
   audio.setAttribute('aria-hidden', 'true');
 
   let trackListEl = null;
-  if (tracks.length > 1) {
+  if (tracks.length > 1 && options.showTrackList !== false) {
     trackListEl = document.createElement('ul');
     trackListEl.className = 'hb-player-tracks';
     trackListEl.setAttribute('aria-label', 'Tracks');
   }
 
-  el.append(head, waveWrap, audio);
+  const error = document.createElement('span');
+  error.className = 'player-error';
+  error.setAttribute('role', 'status');
+  el.append(head, waveWrap, audio, error);
   if (trackListEl) el.append(trackListEl);
 
   const state = {
     index: 0,
+    revision: 0,
     peaksData: null,
     duration: 0,
     dragging: false,
@@ -204,11 +208,16 @@ export function mountPlayer(el, options = {}) {
       currentPlayer.pause();
     }
     currentPlayer = api;
+    const revision = state.revision;
+    error.textContent = '';
     try {
       await audio.play();
-      setPlayingUi(true);
+      if (currentPlayer === api && revision === state.revision) setPlayingUi(!audio.paused);
     } catch (err) {
-      setPlayingUi(false);
+      if (currentPlayer === api && revision === state.revision) {
+        setPlayingUi(false);
+        if (err.name !== 'AbortError') error.textContent = 'Could not play this recording. Press Play to retry.';
+      }
       throw err;
     }
   }
@@ -218,7 +227,13 @@ export function mountPlayer(el, options = {}) {
     else pauseSelf();
   }
 
-  async function loadTrack(index, { autoplay = false } = {}) {
+  async function loadTrack(index, { autoplay = false, keepPosition = false } = {}) {
+    const revision = ++state.revision;
+    const position = keepPosition && !audio.ended ? audio.currentTime : 0;
+    error.textContent = '';
+    state.peaksData = null;
+    state.duration = 0;
+    setPlayingUi(false);
     state.index = index;
     const track = active();
     titleEl.textContent = track.title || '';
@@ -235,12 +250,19 @@ export function mountPlayer(el, options = {}) {
       sMp3.type = 'audio/mpeg';
       audio.append(sMp3);
     }
+    audio.loop = Boolean(track.loop);
     audio.load();
+    if (position) audio.currentTime = position;
 
-    state.peaksData = await loadPeaks(track.peaks);
-    state.duration = state.peaksData.durationSeconds || 0;
+    // Keep play() in the user gesture. Slower waveform requests must not
+    // start an earlier song after a rapid change or block mobile playback.
     updateTime();
-    draw();
+    loadPeaks(track.peaks).then(data => {
+      if (state.revision !== revision || state.destroyed) return;
+      state.peaksData = data;
+      state.duration = data.durationSeconds || state.duration;
+      updateTime();
+    }).catch(() => {}); // Metadata still supports seeking.
 
     if (trackListEl) {
       state.trackButtons.forEach((btn, i) => {
@@ -281,7 +303,7 @@ export function mountPlayer(el, options = {}) {
   audio.addEventListener('pause', () => {
     if (currentPlayer === api) setPlayingUi(false);
   });
-  audio.addEventListener('play', () => setPlayingUi(true));
+  audio.addEventListener('play', () => setPlayingUi(!audio.paused));
   audio.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       if (!state.duration) state.duration = audio.duration;
@@ -291,7 +313,7 @@ export function mountPlayer(el, options = {}) {
 
   waveWrap.addEventListener('pointerdown', (ev) => {
     state.dragging = true;
-    waveWrap.setPointerCapture(ev.pointerId);
+    if (waveWrap.hasPointerCapture(ev.pointerId) || ev.isTrusted) waveWrap.setPointerCapture(ev.pointerId);
     seekFromClientX(ev.clientX);
   });
   waveWrap.addEventListener('pointermove', (ev) => {

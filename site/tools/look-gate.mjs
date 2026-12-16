@@ -139,9 +139,9 @@ async function checkSize(page, base, size) {
 async function main() {
   const { server, url } = await listen(0);
   const address = server.address();
-  const base = typeof address === 'object' && address
+  const base = process.env.HB_SITE_URL || (typeof address === 'object' && address
     ? `http://127.0.0.1:${address.port}/`
-    : url;
+    : url);
 
   const launchOpts = {
     headless: true,
