@@ -40,6 +40,7 @@ jobs:
         working-directory: tools/sample-balance
       - run: python tools/sample-balance/demo.py
       - run: |
+          (cd site/demos && npm ci && node build.mjs)
           node app/build.mjs
           cp dist/audition-room.html site/
           node site/tools/check-links.mjs

@@ -108,6 +108,29 @@ try {
       'width ' + width + ' ' + JSON.stringify(layout),
     );
   }
+  // The live walkthroughs switch from 720 × 400 to 358 × 400. A wide
+  // poster's fixed aspect ratio clipped their lower halves on phones.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  for (const id of ['samples', 'cowrite']) {
+    const frame = page.locator('#demo-' + id + '-root');
+    await frame.scrollIntoViewIfNeeded();
+    await frame.locator('.ss-stage').waitFor({ timeout: 10000 });
+    for (const width of [320, 375, 597, 598, 768, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.waitForFunction((selector) => {
+        const root = document.querySelector(selector);
+        const stage = root.querySelector('.ss-stage');
+        const bounds = root.getBoundingClientRect();
+        const rect = stage.getBoundingClientRect();
+        return stage.clientWidth === (bounds.width < 560 ? 358 : 720) &&
+          rect.height > 300 && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1 &&
+          rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+      }, '#demo-' + id + '-root', { timeout: 5000 });
+    }
+    console.log(id, 'full stage visible at six widths');
+  }
   for (const [index, url] of scores.entries()) {
     await page.goto(url);
     await page.waitForFunction(

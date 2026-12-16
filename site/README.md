@@ -36,6 +36,6 @@ node site/tools/set.test.mjs
 node site/tools/share.mjs
 ```
 
-The browser test checks playback, the presence of all six faces, reduced motion, the mix switch, layout at 15 widths and all four links through to playback in the Audition Room. To run with Firefox, install that Playwright browser and set `BROWSER=firefox`. Set `CHROMIUM_PATH` or `FIREFOX_PATH` for an existing browser binary.
+The browser test checks playback, the presence of all six faces, reduced motion, the mix switch, layout at 15 widths, both animated walkthroughs at six widths and all four links through to playback in the Audition Room. To run with Firefox, install that Playwright browser and set `BROWSER=firefox`. Set `CHROMIUM_PATH` or `FIREFOX_PATH` for an existing browser binary.
 
 The share script renders `og.png` at 1200 × 630 from the actual stage and heading. The full soundtrack player and layout tests in `tools/player.test.mjs` and `tools/look-gate.mjs` require the page-only recordings. Set `HB_SITE_URL` to the deployed URL with a trailing slash to test it directly.

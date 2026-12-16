@@ -348,7 +348,12 @@ nav { gap: clamp(16px, 2.5vw, 40px); font-size: 15px; }
 .slot-demo {
   width: 100%;
   max-width: 720px;
-  height: 400px;
+}
+
+/* The animated walkthroughs supply a different intrinsic height below
+   560px. Only the placeholder and static poster use the wide frame. */
+.demo-frame:empty {
+  aspect-ratio: 720 / 400;
 }
 
 .slot-player {
@@ -777,8 +782,6 @@ nav { gap: clamp(16px, 2.5vw, 40px); font-size: 15px; }
   .split { grid-template-columns: 1fr; gap: 28px; }
   .section h2 { font-size: 28px; }
   .slot-player, .llm-step { padding: 14px; }
-  .demo-frame, .slot-demo { height: auto; aspect-ratio: 720/400; }
-  .demo-frame { overflow: hidden; }
   .llm-step .btn { min-height: 48px; padding: 10px; }
   .lede, .steps, .llm-files, .llm-caption, .cowrite-lists { overflow-wrap: anywhere; }
   .compare, .split > *, .cowrite-players > *, .ab-pair > * { min-width: 0; }

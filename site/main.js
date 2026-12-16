@@ -158,7 +158,6 @@ function mountDemoSlot(opts) {
   const host = document.createElement('div');
   host.dataset.demo = demo;
   host.style.width = '100%';
-  host.style.height = '100%';
   root.replaceChildren(host);
 
   const link = document.createElement('link');
